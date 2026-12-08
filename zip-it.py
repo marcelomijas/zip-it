@@ -34,8 +34,9 @@ def find_excluded(wd: str, ze: set[str]) -> list[str]:
     return [i for i in listdir(wd) if i.casefold() in ze and is_target(wd, i, set())]
 
 
-def zipit(wd: str, folders: list[str]):
-    """This function compresses each folder in 'folders', located in 'wd'."""
+def zipit(wd: str, folders: list[str]) -> list[str]:
+    """Compresses each folder in 'folders', located in 'wd'. Returns the ones that failed."""
+    failed = []
     for i in folders:
         print(f"-> {i}.zip")
         tmp = path.join(wd, f"{i}.tmp")  # make_archive appends ".zip"
@@ -45,9 +46,11 @@ def zipit(wd: str, folders: list[str]):
             print("\tComplete!")
         except Exception as e:
             print(f"\tError: {e}")
+            failed.append(i)
         finally:
             if path.exists(f"{tmp}.zip"):
                 remove(f"{tmp}.zip")
+    return failed
 
 
 def confirm(question: str) -> bool:
@@ -97,7 +100,10 @@ def run():
 
     if folders and confirm("\nDo you want to proceed?"):
         print("\nCompressing:")
-        zipit(wd, folders)
+        failed = zipit(wd, folders)
+        print(f"\nDone: {len(folders) - len(failed)} compressed, {len(failed)} failed.")
+        for i in failed:
+            print(f"-> {i}")
 
 
 def main():
