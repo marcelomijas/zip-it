@@ -1,6 +1,12 @@
 from os import listdir, path, remove, replace
 from shutil import make_archive
 from time import perf_counter
+from unicodedata import normalize
+
+
+def name_key(name: str) -> str:
+    """Comparison form of a folder name: Unicode-normalized and case-insensitive."""
+    return normalize("NFC", name).casefold()
 
 
 def read_exceptions(file: str) -> set[str]:
@@ -10,7 +16,7 @@ def read_exceptions(file: str) -> set[str]:
         for line in fe:
             line = line.strip()
             if line and not line.startswith("#"):
-                ze.add(line.rstrip("/\\").casefold())
+                ze.add(name_key(line.rstrip("/\\")))
     return ze
 
 
@@ -21,7 +27,7 @@ def is_target(wd: str, entry: str, ze: set[str]) -> bool:
         path.isdir(full)
         and not path.islink(full)
         and not path.isjunction(full)
-        and entry.casefold() not in ze
+        and name_key(entry) not in ze
     )
 
 
@@ -32,7 +38,7 @@ def find_folders(wd: str, ze: set[str]) -> list[str]:
 
 def find_excluded(wd: str, ze: set[str]) -> list[str]:
     """Real folders in 'wd' skipped because they are in 'ze'."""
-    return [i for i in listdir(wd) if i.casefold() in ze and is_target(wd, i, set())]
+    return [i for i in listdir(wd) if name_key(i) in ze and is_target(wd, i, set())]
 
 
 def zipit(wd: str, folders: list[str]) -> list[str]:
@@ -40,7 +46,7 @@ def zipit(wd: str, folders: list[str]) -> list[str]:
     failed = []
     for i in folders:
         print(f"-> {i}.zip")
-        tmp = path.join(wd, f"{i}.tmp")  # make_archive appends ".zip"
+        tmp = path.join(wd, f".{i}.zip-it-tmp")  # make_archive appends ".zip"
         start = perf_counter()
         try:
             make_archive(tmp, "zip", wd, i)
@@ -94,7 +100,7 @@ def run():
         print("\nExcluded by zip-itExceptions.txt:")
         for i in excluded:
             print(f"-> {i}")
-    unmatched = ze - {i.casefold() for i in excluded}
+    unmatched = ze - {name_key(i) for i in excluded}
     if unmatched:
         print("\nWarning: no folder matches these exceptions:")
         for i in sorted(unmatched):
