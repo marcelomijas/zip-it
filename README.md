@@ -11,15 +11,18 @@ Individually compress the folders located next to `zip-it.py` to "zip". Using th
 
 1. Download `zip-it.py` and place it in the directory where the folders you want to compress are located.
 2. Execute `zip-it.py`.
-3. The program lists the folders it will compress and asks you if you want to proceed.
+3. The program lists the folders it will compress (and the ones excluded, if any) and asks you if you want to proceed. Press Enter or answer `y` to continue, or `n` to cancel.
+4. When it finishes, it shows how many folders were compressed and how many failed.
 
-Each folder is compressed to `<folder>.zip`, next to the folder.
+Each folder is compressed to `<folder>.zip`, next to the folder, and the time it took is shown.
 
 ## How it behaves
 
 - Hidden folders (for example `.git`) are compressed too.
 - Symbolic links and junctions are skipped.
 - Existing `<folder>.zip` files are overwritten on each run. The new zip is built under a temporary name and replaces the old one only if it completes, so a failed run keeps the previous zip.
+- If one folder fails, the rest are still compressed, and the failed ones are listed at the end.
+- There is no progress indicator while a folder is being compressed.
 
 ## Exceptions
 
@@ -29,6 +32,7 @@ Optionally, a `zip-itExceptions.txt` file can be created in the same folder as `
 - Leading/trailing spaces and a trailing `/` or `\` are ignored.
 - Blank lines are ignored, and lines starting with `#` are comments (so a folder whose name starts with `#` cannot be excluded).
 - The file must be saved as UTF-8.
+- Before asking for confirmation, the program shows which folders were excluded and warns about entries that do not match any folder (for example, because of a typo).
 
 Example:
 
