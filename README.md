@@ -19,7 +19,8 @@ Each folder is compressed to `<folder>.zip`, next to the folder, and the time it
 ## How it behaves
 
 - Hidden folders (for example `.git`) are compressed too.
-- Symbolic links and junctions are skipped.
+- Symbolic links and junctions in the directory itself are skipped.
+- Symbolic links inside the folders being compressed are not followed: a link to a folder is stored as an empty folder, a link to a file is stored as a copy of the file it points to, and broken links are left out. No warning is shown.
 - Existing `<folder>.zip` files are overwritten on each run. The new zip is built under a temporary name and replaces the old one only if it completes, so a failed run keeps the previous zip.
 - If one folder fails, the rest are still compressed, and the failed ones are listed at the end.
 - There is no progress indicator while a folder is being compressed.
