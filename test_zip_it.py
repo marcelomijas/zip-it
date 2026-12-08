@@ -13,10 +13,10 @@ import zip_it
 def make_tree(root: str, folders=(), files=()) -> None:
     for folder in folders:
         os.makedirs(os.path.join(root, folder, "sub"))
-        with open(os.path.join(root, folder, "a.txt"), "w") as f:
+        with open(os.path.join(root, folder, "a.txt"), "w", encoding="utf-8") as f:
             f.write("content")
     for file in files:
-        with open(os.path.join(root, file), "w") as f:
+        with open(os.path.join(root, file), "w", encoding="utf-8") as f:
             f.write("content")
 
 
@@ -66,7 +66,9 @@ class FindFoldersTests(TempDirTestCase):
     def test_results_are_sorted_ignoring_case(self):
         make_tree(self.root, folders=["banana", "Cherry", "apple"])
         found = zip_it.find_folders(self.root, set())
-        self.assertEqual(found, [".hidden", "apple", "banana", "Cherry", "keep", "Skip"])
+        self.assertEqual(
+            found, [".hidden", "apple", "banana", "Cherry", "keep", "Skip"]
+        )
 
     def test_excluded_lists_only_real_matching_folders(self):
         excluded = zip_it.find_excluded(self.root, {"skip", "file.txt", "missing"})
@@ -153,11 +155,12 @@ class MainTests(unittest.TestCase):
         _, input_calls = self.run_main(None, KeyboardInterrupt)
         self.assertEqual(input_calls, 1)
 
-
     def test_unencodable_names_are_escaped_not_fatal(self):
         raw = io.BytesIO()
         stream = io.TextIOWrapper(raw, encoding="ascii")
-        with mock.patch.object(zip_it, "run", side_effect=lambda: print("-> \u65e5\u672c")):
+        with mock.patch.object(
+            zip_it, "run", side_effect=lambda: print("-> \u65e5\u672c")
+        ):
             with mock.patch("builtins.input", return_value=""):
                 with mock.patch.object(sys, "stdout", stream):
                     zip_it.main()
