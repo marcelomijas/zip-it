@@ -1,4 +1,4 @@
-from os import listdir, path, system, name
+from os import listdir, path
 from shutil import make_archive
 
 
@@ -47,8 +47,7 @@ def main():
 
     proceed = input("\nDo you want to proceed? [Y/n] ").strip().lower()
     if proceed not in ("n", "no"):
-        system("cls" if name == "nt" else "clear")
-        print("Compressing:")
+        print("\nCompressing:")
         zipit(wd, ze)
 
     # finish
