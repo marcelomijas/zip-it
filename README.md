@@ -42,6 +42,16 @@ Backups
 node_modules
 ```
 
+## Tests
+
+Only needed if you modify the script. They are in the repository (`test_zip_it.py`) and are not needed to use `zip_it.py`. From the repository folder, run:
+
+```
+python -m unittest -v
+```
+
+They also run automatically on GitHub for Windows, macOS and Linux.
+
 ## Use at your own risk!
 - It only compresses folders, not individual files in the directory.
 - Not recommended for very big/heavy folders.
