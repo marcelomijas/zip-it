@@ -5,6 +5,7 @@ if sys.version_info < (3, 12):  # path.isjunction needs 3.12
     input("\nPress Enter to close this window ")
     raise SystemExit(1)
 
+from io import TextIOWrapper
 from os import listdir, path, remove, replace
 from shutil import make_archive
 from time import perf_counter
@@ -130,6 +131,9 @@ def run() -> None:
 
 
 def main() -> None:
+    if isinstance(sys.stdout, TextIOWrapper):
+        # folder names the output encoding can't represent are escaped, not fatal
+        sys.stdout.reconfigure(errors="backslashreplace")
     try:
         run()
     except (KeyboardInterrupt, EOFError):  # Ctrl+C, or Ctrl+D / Ctrl+Z at a prompt

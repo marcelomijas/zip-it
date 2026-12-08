@@ -1,5 +1,6 @@
 import io
 import os
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -151,6 +152,19 @@ class MainTests(unittest.TestCase):
     def test_ctrl_c_at_final_prompt_does_not_crash(self):
         _, input_calls = self.run_main(None, KeyboardInterrupt)
         self.assertEqual(input_calls, 1)
+
+
+    def test_unencodable_names_are_escaped_not_fatal(self):
+        raw = io.BytesIO()
+        stream = io.TextIOWrapper(raw, encoding="ascii")
+        with mock.patch.object(zip_it, "run", side_effect=lambda: print("-> \u65e5\u672c")):
+            with mock.patch("builtins.input", return_value=""):
+                with mock.patch.object(sys, "stdout", stream):
+                    zip_it.main()
+        stream.flush()
+        output = raw.getvalue().decode("ascii")
+        self.assertIn("-> \\u65e5\\u672c", output)
+        self.assertNotIn("Unexpected error", output)
 
 
 class ConfirmTests(unittest.TestCase):
