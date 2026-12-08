@@ -1,1 +1,4 @@
-Example folder to exclude
+# Names of the folders to exclude from compression, one per line.
+# Lines starting with # are comments. Remove the # to activate an example.
+# Backups
+# node_modules
