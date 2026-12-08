@@ -62,7 +62,7 @@ def compress_folders(script_dir: str, folders: list[str]) -> list[str]:
     failed = []
     for folder in folders:
         print(f"-> {folder}.zip")
-        tmp = path.join(script_dir, f".{folder}.zip-it-tmp")  # ".zip" is appended
+        tmp = path.join(script_dir, f".{folder}.zit")  # ".zip" is appended
         start = perf_counter()
         try:
             make_archive(tmp, "zip", script_dir, folder)
