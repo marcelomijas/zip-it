@@ -61,11 +61,11 @@ def confirm(question: str) -> bool:
         print("Please answer 'y' or 'n'.")
 
 
-def main():
-    # get file working directory
+def run():
+    # the folders to compress are the ones next to this script
     fp = path.abspath(__file__)
     wd = path.dirname(fp)
-    print("Current working directory:", wd)
+    print("Looking for folders in:", wd)
 
     # read exceptions file
     ze = set()
@@ -99,7 +99,12 @@ def main():
         print("\nCompressing:")
         zipit(wd, folders)
 
-    # finish
+
+def main():
+    try:
+        run()
+    except Exception as e:
+        print(f"\nUnexpected error: {type(e).__name__}: {e}")
     input("\nPress Enter to finish the program or close this window ")
 
 

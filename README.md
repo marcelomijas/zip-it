@@ -1,6 +1,6 @@
 # zip-it!
 
-Individually compress the folders in the working directory to "zip". Using the power of Python built-in modules.
+Individually compress the folders located next to `zip-it.py` to "zip". Using the power of Python built-in modules.
 
 ## Requirements
 
