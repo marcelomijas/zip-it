@@ -1,3 +1,11 @@
+"""Compress each folder next to this script into its own <folder>.zip.
+
+Run it from the directory that holds the folders. It lists what it will compress,
+asks for confirmation, and replaces existing zips only when the new one completes.
+Folders named in zip_it_exceptions.txt (one per line) are skipped.
+Needs Python 3.12 or later and only the standard library.
+"""
+
 import sys
 
 if sys.version_info < (3, 12):  # path.isjunction needs 3.12
