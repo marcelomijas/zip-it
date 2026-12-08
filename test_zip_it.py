@@ -60,7 +60,12 @@ class FindFoldersTests(TempDirTestCase):
 
     def test_includes_hidden_and_skips_files_and_exceptions(self):
         found = zip_it.find_folders(self.root, {"skip"})
-        self.assertEqual(sorted(found), [".hidden", "keep"])
+        self.assertEqual(found, [".hidden", "keep"])
+
+    def test_results_are_sorted_ignoring_case(self):
+        make_tree(self.root, folders=["banana", "Cherry", "apple"])
+        found = zip_it.find_folders(self.root, set())
+        self.assertEqual(found, [".hidden", "apple", "banana", "Cherry", "keep", "Skip"])
 
     def test_excluded_lists_only_real_matching_folders(self):
         excluded = zip_it.find_excluded(self.root, {"skip", "file.txt", "missing"})

@@ -38,16 +38,21 @@ def is_target(script_dir: str, entry: str, exceptions: set[str]) -> bool:
     )
 
 
+def list_entries(script_dir: str) -> list[str]:
+    """Names in 'script_dir', alphabetical ignoring case (listdir order is arbitrary)."""
+    return sorted(listdir(script_dir), key=lambda e: (name_key(e), e))
+
+
 def find_folders(script_dir: str, exceptions: set[str]) -> list[str]:
     """Folders in 'script_dir' to compress, excluding the ones in 'exceptions'."""
-    return [e for e in listdir(script_dir) if is_target(script_dir, e, exceptions)]
+    return [e for e in list_entries(script_dir) if is_target(script_dir, e, exceptions)]
 
 
 def find_excluded(script_dir: str, exceptions: set[str]) -> list[str]:
     """Real folders in 'script_dir' skipped because they are in 'exceptions'."""
     return [
         e
-        for e in listdir(script_dir)
+        for e in list_entries(script_dir)
         if name_key(e) in exceptions and is_target(script_dir, e, set())
     ]
 
