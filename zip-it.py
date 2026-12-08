@@ -1,3 +1,10 @@
+import sys
+
+if sys.version_info < (3, 12):  # path.isjunction needs 3.12; checked before anything else can fail
+    print(f"zip-it needs Python 3.12 or later (this is {sys.version.split()[0]}).")
+    input("\nPress Enter to close this window ")
+    raise SystemExit(1)
+
 from os import listdir, path, remove, replace
 from shutil import make_archive
 from time import perf_counter

@@ -4,7 +4,7 @@ Individually compress the folders located next to `zip-it.py` to "zip". Using th
 
 ## Requirements
 
-- Python 3.14 or later (only the standard library is used, nothing to install).
+- Python 3.12 or later (only the standard library is used, nothing to install).
 - Works on any operating system.
 
 ## Instructions
