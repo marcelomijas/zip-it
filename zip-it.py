@@ -29,6 +29,11 @@ def find_folders(wd: str, ze: set[str]) -> list[str]:
     return [i for i in listdir(wd) if is_target(wd, i, ze)]
 
 
+def find_excluded(wd: str, ze: set[str]) -> list[str]:
+    """Real folders in 'wd' skipped because they are in 'ze'."""
+    return [i for i in listdir(wd) if i.casefold() in ze and is_target(wd, i, set())]
+
+
 def zipit(wd: str, folders: list[str]):
     """This function compresses each folder in 'folders', located in 'wd'."""
     for i in folders:
@@ -71,16 +76,28 @@ def main():
 
     # list folders to compress
     folders = find_folders(wd, ze)
-    if not folders:
-        print("\nNo folders to compress.")
-    else:
+    if folders:
         print("\nThe following folders will be compressed:")
         for i in folders:
             print(f"-> {i}")
+    else:
+        print("\nNo folders to compress.")
 
-        if confirm("\nDo you want to proceed?"):
-            print("\nCompressing:")
-            zipit(wd, folders)
+    # show what the exceptions file excluded
+    excluded = find_excluded(wd, ze)
+    if excluded:
+        print("\nExcluded by zip-itExceptions.txt:")
+        for i in excluded:
+            print(f"-> {i}")
+    unmatched = ze - {i.casefold() for i in excluded}
+    if unmatched:
+        print("\nWarning: no folder matches these exceptions:")
+        for i in sorted(unmatched):
+            print(f"-> {i}")
+
+    if folders and confirm("\nDo you want to proceed?"):
+        print("\nCompressing:")
+        zipit(wd, folders)
 
     # finish
     input("\nPress Enter to finish the program or close this window ")
