@@ -50,7 +50,8 @@ def is_target(script_dir: str, entry: str, exceptions: set[str]) -> bool:
 
 
 def list_entries(script_dir: str) -> list[str]:
-    """Names in 'script_dir', alphabetical ignoring case (listdir order is arbitrary)."""
+    """Names in 'script_dir', sorted alphabetically ignoring case."""
+    # listdir order is arbitrary, so sort for the same output on every OS
     return sorted(listdir(script_dir), key=lambda e: (name_key(e), e))
 
 
