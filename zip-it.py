@@ -1,6 +1,6 @@
 import sys
 
-if sys.version_info < (3, 12):  # path.isjunction needs 3.12; checked before anything else can fail
+if sys.version_info < (3, 12):  # path.isjunction needs 3.12
     print(f"zip-it needs Python 3.12 or later (this is {sys.version.split()[0]}).")
     input("\nPress Enter to close this window ")
     raise SystemExit(1)
@@ -18,50 +18,54 @@ def name_key(name: str) -> str:
 
 def read_exceptions(file: str) -> set[str]:
     """Folder names to exclude: one per line, ignoring blank lines and '#' comments."""
-    ze = set()
-    with open(file, "r", encoding="utf-8-sig") as fe:
-        for line in fe:
+    exceptions = set()
+    with open(file, "r", encoding="utf-8-sig") as f:
+        for line in f:
             line = line.strip()
             if line and not line.startswith("#"):
-                ze.add(name_key(line.rstrip("/\\")))
-    return ze
+                exceptions.add(name_key(line.rstrip("/\\")))
+    return exceptions
 
 
-def is_target(wd: str, entry: str, ze: set[str]) -> bool:
-    """Real folders only (symlinks and junctions are skipped) that are not in 'ze'."""
-    full = path.join(wd, entry)
+def is_target(script_dir: str, entry: str, exceptions: set[str]) -> bool:
+    """Real folders only (symlinks and junctions are skipped), not in 'exceptions'."""
+    full = path.join(script_dir, entry)
     return (
         path.isdir(full)
         and not path.islink(full)
         and not path.isjunction(full)
-        and name_key(entry) not in ze
+        and name_key(entry) not in exceptions
     )
 
 
-def find_folders(wd: str, ze: set[str]) -> list[str]:
-    """Folders in 'wd' to compress, excluding the ones in 'ze'."""
-    return [i for i in listdir(wd) if is_target(wd, i, ze)]
+def find_folders(script_dir: str, exceptions: set[str]) -> list[str]:
+    """Folders in 'script_dir' to compress, excluding the ones in 'exceptions'."""
+    return [e for e in listdir(script_dir) if is_target(script_dir, e, exceptions)]
 
 
-def find_excluded(wd: str, ze: set[str]) -> list[str]:
-    """Real folders in 'wd' skipped because they are in 'ze'."""
-    return [i for i in listdir(wd) if name_key(i) in ze and is_target(wd, i, set())]
+def find_excluded(script_dir: str, exceptions: set[str]) -> list[str]:
+    """Real folders in 'script_dir' skipped because they are in 'exceptions'."""
+    return [
+        e
+        for e in listdir(script_dir)
+        if name_key(e) in exceptions and is_target(script_dir, e, set())
+    ]
 
 
-def zipit(wd: str, folders: list[str]) -> list[str]:
-    """Compresses each folder in 'folders', located in 'wd'. Returns the ones that failed."""
+def compress_folders(script_dir: str, folders: list[str]) -> list[str]:
+    """Compresses each of 'folders' in 'script_dir'. Returns the ones that failed."""
     failed = []
-    for i in folders:
-        print(f"-> {i}.zip")
-        tmp = path.join(wd, f".{i}.zip-it-tmp")  # make_archive appends ".zip"
+    for folder in folders:
+        print(f"-> {folder}.zip")
+        tmp = path.join(script_dir, f".{folder}.zip-it-tmp")  # ".zip" is appended
         start = perf_counter()
         try:
-            make_archive(tmp, "zip", wd, i)
-            replace(f"{tmp}.zip", path.join(wd, f"{i}.zip"))
+            make_archive(tmp, "zip", script_dir, folder)
+            replace(f"{tmp}.zip", path.join(script_dir, f"{folder}.zip"))
             print(f"\tComplete! ({perf_counter() - start:.1f} s)")
         except Exception as e:
             print(f"\tError: {e}")
-            failed.append(i)
+            failed.append(folder)
         finally:
             if path.exists(f"{tmp}.zip"):
                 remove(f"{tmp}.zip")
@@ -79,49 +83,48 @@ def confirm(question: str) -> bool:
         print("Please answer 'y' or 'n'.")
 
 
-def run():
+def run() -> None:
     # the folders to compress are the ones next to this script
-    fp = path.abspath(__file__)
-    wd = path.dirname(fp)
-    print("Looking for folders in:", wd)
+    script_dir = path.dirname(path.abspath(__file__))
+    print("Looking for folders in:", script_dir)
 
     # read exceptions file
-    ze = set()
-    exceptions_file = path.join(wd, "zip-itExceptions.txt")
+    exceptions = set()
+    exceptions_file = path.join(script_dir, "zip-itExceptions.txt")
     if path.exists(exceptions_file):
-        ze = read_exceptions(exceptions_file)
+        exceptions = read_exceptions(exceptions_file)
         print("zip-itExceptions.txt file found.")
 
     # list folders to compress
-    folders = find_folders(wd, ze)
+    folders = find_folders(script_dir, exceptions)
     if folders:
         print("\nThe following folders will be compressed:")
-        for i in folders:
-            print(f"-> {i}")
+        for folder in folders:
+            print(f"-> {folder}")
     else:
         print("\nNo folders to compress.")
 
     # show what the exceptions file excluded
-    excluded = find_excluded(wd, ze)
+    excluded = find_excluded(script_dir, exceptions)
     if excluded:
         print("\nExcluded by zip-itExceptions.txt:")
-        for i in excluded:
-            print(f"-> {i}")
-    unmatched = ze - {name_key(i) for i in excluded}
+        for folder in excluded:
+            print(f"-> {folder}")
+    unmatched = exceptions - {name_key(e) for e in excluded}
     if unmatched:
         print("\nWarning: no folder matches these exceptions:")
-        for i in sorted(unmatched):
-            print(f"-> {i}")
+        for name in sorted(unmatched):
+            print(f"-> {name}")
 
     if folders and confirm("\nDo you want to proceed?"):
         print("\nCompressing:")
-        failed = zipit(wd, folders)
+        failed = compress_folders(script_dir, folders)
         print(f"\nDone: {len(folders) - len(failed)} compressed, {len(failed)} failed.")
-        for i in failed:
-            print(f"-> {i}")
+        for folder in failed:
+            print(f"-> {folder}")
 
 
-def main():
+def main() -> None:
     try:
         run()
     except Exception as e:
