@@ -1,5 +1,6 @@
 from os import listdir, path, remove, replace
 from shutil import make_archive
+from time import perf_counter
 
 
 def read_exceptions(file: str) -> set[str]:
@@ -40,10 +41,11 @@ def zipit(wd: str, folders: list[str]) -> list[str]:
     for i in folders:
         print(f"-> {i}.zip")
         tmp = path.join(wd, f"{i}.tmp")  # make_archive appends ".zip"
+        start = perf_counter()
         try:
             make_archive(tmp, "zip", wd, i)
             replace(f"{tmp}.zip", path.join(wd, f"{i}.zip"))
-            print("\tComplete!")
+            print(f"\tComplete! ({perf_counter() - start:.1f} s)")
         except Exception as e:
             print(f"\tError: {e}")
             failed.append(i)
