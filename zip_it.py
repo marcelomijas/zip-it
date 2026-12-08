@@ -19,6 +19,8 @@ from shutil import make_archive
 from time import perf_counter
 from unicodedata import normalize
 
+EXCEPTIONS_FILENAME = "zip_it_exceptions.txt"
+
 
 def name_key(name: str) -> str:
     """Comparison form of a folder name: Unicode-normalized and case-insensitive."""
@@ -104,10 +106,10 @@ def run() -> None:
 
     # read exceptions file
     exceptions = set()
-    exceptions_file = path.join(script_dir, "zip_it_exceptions.txt")
+    exceptions_file = path.join(script_dir, EXCEPTIONS_FILENAME)
     if path.exists(exceptions_file):
         exceptions = read_exceptions(exceptions_file)
-        print("zip_it_exceptions.txt file found.")
+        print(f"{EXCEPTIONS_FILENAME} file found.")
 
     # list folders to compress
     folders = find_folders(script_dir, exceptions)
@@ -121,7 +123,7 @@ def run() -> None:
     # show what the exceptions file excluded
     excluded = find_excluded(script_dir, exceptions)
     if excluded:
-        print("\nExcluded by zip_it_exceptions.txt:")
+        print(f"\nExcluded by {EXCEPTIONS_FILENAME}:")
         for folder in excluded:
             print(f"-> {folder}")
     unmatched = exceptions - {name_key(e) for e in excluded}
