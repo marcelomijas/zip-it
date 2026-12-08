@@ -71,13 +71,16 @@ def main():
 
     # list folders to compress
     folders = find_folders(wd, ze)
-    print("\nThe following folders will be compressed:")
-    for i in folders:
-        print(f"-> {i}")
+    if not folders:
+        print("\nNo folders to compress.")
+    else:
+        print("\nThe following folders will be compressed:")
+        for i in folders:
+            print(f"-> {i}")
 
-    if confirm("\nDo you want to proceed?"):
-        print("\nCompressing:")
-        zipit(wd, folders)
+        if confirm("\nDo you want to proceed?"):
+            print("\nCompressing:")
+            zipit(wd, folders)
 
     # finish
     input("\nPress Enter to finish the program or close this window ")
