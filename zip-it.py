@@ -13,16 +13,20 @@ def is_target(wd: str, entry: str, ze: list[str]) -> bool:
     )
 
 
-def zipit(wd: str, ze: list[str]):
-    """This function compresses all folders found in 'wd' except the ones in 'ze'."""
-    for i in listdir(wd):
-        if is_target(wd, i, ze):
-            print(f"-> {i}.zip")
-            try:
-                make_archive(path.join(wd, i), "zip", wd, i)
-                print("\tComplete!")
-            except Exception as e:
-                print(f"\tError: {e}")
+def find_folders(wd: str, ze: list[str]) -> list[str]:
+    """Folders in 'wd' to compress, excluding the ones in 'ze'."""
+    return [i for i in listdir(wd) if is_target(wd, i, ze)]
+
+
+def zipit(wd: str, folders: list[str]):
+    """This function compresses each folder in 'folders', located in 'wd'."""
+    for i in folders:
+        print(f"-> {i}.zip")
+        try:
+            make_archive(path.join(wd, i), "zip", wd, i)
+            print("\tComplete!")
+        except Exception as e:
+            print(f"\tError: {e}")
 
 
 def main():
@@ -40,15 +44,15 @@ def main():
         print("zip-itExceptions.txt file found.")
 
     # list folders to compress
+    folders = find_folders(wd, ze)
     print("\nThe following folders will be compressed:")
-    for i in listdir(wd):
-        if is_target(wd, i, ze):
-            print(f"-> {i}")
+    for i in folders:
+        print(f"-> {i}")
 
     proceed = input("\nDo you want to proceed? [Y/n] ").strip().lower()
     if proceed not in ("n", "no"):
         print("\nCompressing:")
-        zipit(wd, ze)
+        zipit(wd, folders)
 
     # finish
     input("\nPress Enter to finish the program or close this window ")
