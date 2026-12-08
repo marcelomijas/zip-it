@@ -1,4 +1,4 @@
-from os import listdir, path
+from os import listdir, path, remove, replace
 from shutil import make_archive
 
 
@@ -33,11 +33,16 @@ def zipit(wd: str, folders: list[str]):
     """This function compresses each folder in 'folders', located in 'wd'."""
     for i in folders:
         print(f"-> {i}.zip")
+        tmp = path.join(wd, f"{i}.tmp")  # make_archive appends ".zip"
         try:
-            make_archive(path.join(wd, i), "zip", wd, i)
+            make_archive(tmp, "zip", wd, i)
+            replace(f"{tmp}.zip", path.join(wd, f"{i}.zip"))
             print("\tComplete!")
         except Exception as e:
             print(f"\tError: {e}")
+        finally:
+            if path.exists(f"{tmp}.zip"):
+                remove(f"{tmp}.zip")
 
 
 def main():
