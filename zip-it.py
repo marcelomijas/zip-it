@@ -2,10 +2,21 @@ from os import listdir, path, system, name
 from shutil import make_archive
 
 
+def is_target(wd: str, entry: str, ze: list[str]) -> bool:
+    """Real folders only (symlinks and junctions are skipped) that are not in 'ze'."""
+    full = path.join(wd, entry)
+    return (
+        path.isdir(full)
+        and not path.islink(full)
+        and not path.isjunction(full)
+        and entry not in ze
+    )
+
+
 def zipit(wd: str, ze: list[str]):
     """This function compresses all folders found in 'wd' except the ones in 'ze'."""
     for i in listdir(wd):
-        if not path.isfile(path.join(wd, i)) and i not in ze:
+        if is_target(wd, i, ze):
             print(f"-> {i}.zip")
             try:
                 make_archive(path.join(wd, i), "zip", wd, i)
@@ -31,7 +42,7 @@ def main():
     # list folders to compress
     print("\nThe following folders will be compressed:")
     for i in listdir(wd):
-        if not path.isfile(path.join(wd, i)) and i not in ze:
+        if is_target(wd, i, ze):
             print(f"-> {i}")
 
     proceed = input("\nDo you want to proceed? [Y/n] ").strip().lower()
