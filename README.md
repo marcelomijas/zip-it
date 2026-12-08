@@ -2,15 +2,43 @@
 
 Individually compress the folders in the working directory to "zip". Using the power of Python built-in modules.
 
-## Instructions :blue_book: 
+## Requirements
+
+- Python 3.14 or later (only the standard library is used, nothing to install).
+- Works on any operating system.
+
+## Instructions
 
 1. Download `zip-it.py` and place it in the directory where the folders you want to compress are located.
 2. Execute `zip-it.py`.
-3. The program will ask you if you want to proceed.
+3. The program lists the folders it will compress and asks you if you want to proceed.
 
-Optionally, an `zip-itExceptions.txt` file can be created in the same folder as the executable into which you can enter, line by line, the folders you want to exclude from compression.
+Each folder is compressed to `<folder>.zip`, next to the folder.
 
-## Use at your own risk! :warning:
-- It only compresses folders :open_file_folder:, not individual files in the directory :page_facing_up:.
-- Not recommended :no_entry: for very big/heavy folders :file_cabinet:.
-- For the love of God, be careful :fire_extinguisher:.
+## How it behaves
+
+- Hidden folders (for example `.git`) are compressed too.
+- Symbolic links and junctions are skipped.
+- Existing `<folder>.zip` files are overwritten on each run. The new zip is built under a temporary name and replaces the old one only if it completes, so a failed run keeps the previous zip.
+
+## Exceptions
+
+Optionally, a `zip-itExceptions.txt` file can be created in the same folder as `zip-it.py`, with the names of the folders you want to exclude from compression, one per line.
+
+- Names are matched ignoring upper/lower case.
+- Leading/trailing spaces and a trailing `/` or `\` are ignored.
+- Blank lines are ignored, and lines starting with `#` are comments (so a folder whose name starts with `#` cannot be excluded).
+- The file must be saved as UTF-8.
+
+Example:
+
+```
+# Backups I do not want to compress
+Backups
+node_modules
+```
+
+## Use at your own risk!
+- It only compresses folders, not individual files in the directory.
+- Not recommended for very big/heavy folders.
+- For the love of God, be careful.
