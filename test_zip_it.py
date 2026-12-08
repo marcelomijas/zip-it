@@ -122,6 +122,32 @@ class CompressFoldersTests(TempDirTestCase):
         self.assertTrue(os.path.exists(os.path.join(self.root, "b.zip")))
 
 
+class MainTests(unittest.TestCase):
+    def run_main(self, run_effect, input_effect=None):
+        with mock.patch.object(zip_it, "run", side_effect=run_effect):
+            with mock.patch("builtins.input", side_effect=input_effect) as fake_input:
+                out = io.StringIO()
+                with redirect_stdout(out):
+                    zip_it.main()
+        return out.getvalue(), fake_input.call_count
+
+    def test_cancel_exits_without_final_prompt(self):
+        for error in (KeyboardInterrupt, EOFError):
+            with self.subTest(error=error.__name__):
+                out, input_calls = self.run_main(error)
+                self.assertIn("Cancelled.", out)
+                self.assertEqual(input_calls, 0)
+
+    def test_unexpected_error_is_shown_and_waits_for_enter(self):
+        out, input_calls = self.run_main(ValueError("boom"), [""])
+        self.assertIn("Unexpected error: ValueError: boom", out)
+        self.assertEqual(input_calls, 1)
+
+    def test_ctrl_c_at_final_prompt_does_not_crash(self):
+        _, input_calls = self.run_main(None, KeyboardInterrupt)
+        self.assertEqual(input_calls, 1)
+
+
 class ConfirmTests(unittest.TestCase):
     def ask(self, answers):
         with mock.patch("builtins.input", side_effect=answers) as fake_input:

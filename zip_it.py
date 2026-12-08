@@ -127,9 +127,15 @@ def run() -> None:
 def main() -> None:
     try:
         run()
+    except (KeyboardInterrupt, EOFError):  # Ctrl+C, or Ctrl+D / Ctrl+Z at a prompt
+        print("\nCancelled.")
+        return
     except Exception as e:
         print(f"\nUnexpected error: {type(e).__name__}: {e}")
-    input("\nPress Enter to finish the program or close this window ")
+    try:
+        input("\nPress Enter to finish the program or close this window ")
+    except (KeyboardInterrupt, EOFError):
+        pass
 
 
 if __name__ == "__main__":
