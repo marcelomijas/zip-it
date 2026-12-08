@@ -11,7 +11,7 @@ def zipit(wd: str, ze: list[str]):
                 make_archive(path.join(wd, i), "zip", wd, i)
                 print("\tComplete!")
             except Exception as e:
-                print("\tError: {e}")
+                print(f"\tError: {e}")
 
 
 def main():
