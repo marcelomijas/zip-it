@@ -45,6 +45,17 @@ def zipit(wd: str, folders: list[str]):
                 remove(f"{tmp}.zip")
 
 
+def confirm(question: str) -> bool:
+    """Asks a yes/no question. An empty answer means yes."""
+    while True:
+        answer = input(f"{question} [Y/n] ").strip().lower()
+        if answer in ("", "y", "yes"):
+            return True
+        if answer in ("n", "no"):
+            return False
+        print("Please answer 'y' or 'n'.")
+
+
 def main():
     # get file working directory
     fp = path.abspath(__file__)
@@ -64,8 +75,7 @@ def main():
     for i in folders:
         print(f"-> {i}")
 
-    proceed = input("\nDo you want to proceed? [Y/n] ").strip().lower()
-    if proceed not in ("n", "no"):
+    if confirm("\nDo you want to proceed?"):
         print("\nCompressing:")
         zipit(wd, folders)
 
